@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>웹 오락실 · 게임 목록</title>
+  <link rel="stylesheet" href="arcade.css" />
+</head>
+<body>
+  <div class="steam-shell">
+    <header class="steam-header">
+      <div class="header-left">
+        <h1>WEB ARCADE</h1>
+        <p class="header-sub">서버·로그인 없이 바로 실행되는 미니게임 4종</p>
+      </div>
+      <nav class="header-nav" aria-label="주 메뉴">
+        <a class="nav-btn is-active" href="index.html" aria-current="page">전체 게임</a>
+        <a class="nav-btn" href="about.html">소개</a>
+      </nav>
+    </header>
+
+    <section class="filter-bar" aria-label="목록 안내">
+      <div class="filter-meta">
+        <span class="filter-label">플랫폼</span>
+        <span class="filter-value">PC 키보드 · 모바일 터치</span>
+      </div>
+      <div class="filter-meta">
+        <span class="filter-label">등록 게임</span>
+        <span class="filter-value">총 4종 (즉시 플레이)</span>
+      </div>
+    </section>
+
+    <main aria-label="게임 목록">
+      <section class="games" aria-label="플레이 가능한 게임">
+        <a class="tile tile-rps" href="games/rps/index.html" aria-label="캠퍼스 가위바위보 게임 시작하기">
+          <div class="tile-thumb thumb-rps" aria-hidden="true">
+            <span class="thumb-emoji">🐹</span>
+            <span class="thumb-label">RPS 5 ROUNDS</span>
+          </div>
+          <div class="tile-body">
+            <h2 class="tile-title">CAMPUS RPS · 캠퍼스 가위바위보</h2>
+            <p class="tile-date">5라운드 단판 승부 · 귀여운 햄스터 이모지 에디션</p>
+            <div class="tile-meter" aria-hidden="true">
+              <span class="meter-fill" style="width: 72%;"></span>
+            </div>
+            <div class="tile-tags">
+              <span>캐주얼</span>
+              <span>5라운드</span>
+              <span>햄스터 이모지</span>
+              <span>단축키 1·2·3</span>
+              <span>모바일 지원</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile tile-tetris" href="games/tetris/index.html" aria-label="1대1 대전 테트리스 게임 시작하기">
+          <div class="tile-thumb thumb-tetris" aria-hidden="true">
+            <span class="thumb-emoji">🧱</span>
+            <span class="thumb-label">VS AI TETRIS</span>
+          </div>
+          <div class="tile-body">
+            <h2 class="tile-title">VS TETRIS · 1대1 대전 테트리스</h2>
+            <p class="tile-date">AI 실시간 대전 · 0~100 난이도 조절 및 무한 진화 모드</p>
+            <div class="tile-meter" aria-hidden="true">
+              <span class="meter-fill" style="width: 92%;"></span>
+            </div>
+            <div class="tile-tags">
+              <span>퍼즐</span>
+              <span>1대1 대전</span>
+              <span>휴리스틱 AI</span>
+              <span>난이도 0~100</span>
+              <span>방해 블록</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile tile-blackjack" href="games/blackjack/index.html" aria-label="교육용 웹 블랙잭 게임 시작하기">
+          <div class="tile-thumb thumb-blackjack" aria-hidden="true">
+            <span class="thumb-emoji">🃏</span>
+            <span class="thumb-label">BLACKJACK</span>
+          </div>
+          <div class="tile-body">
+            <h2 class="tile-title">EDU BLACKJACK · 교육용 웹 블랙잭</h2>
+            <p class="tile-date">52장 덱 셔플 · Soft/Hard 에이스 계산 및 무제한 올인 베팅</p>
+            <div class="tile-meter" aria-hidden="true">
+              <span class="meter-fill" style="width: 82%;"></span>
+            </div>
+            <div class="tile-tags">
+              <span>카드</span>
+              <span>전략</span>
+              <span>더블 다운</span>
+              <span>인슈어런스</span>
+              <span>로컬 기록 저장</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tile tile-megaslash" href="games/megaslash/index.html" aria-label="메가 슬래시 핵앤슬래쉬 게임 시작하기">
+          <div class="tile-thumb thumb-megaslash" aria-hidden="true">
+            <span class="thumb-emoji">⚔️</span>
+            <span class="thumb-label">MEGA SLASH</span>
+          </div>
+          <div class="tile-body">
+            <h2 class="tile-title">MEGA SLASH · 록맨 스타일 핵앤슬래쉬</h2>
+            <p class="tile-date">3단계 난이도 즉시 선택 · 아머 파츠 강화 및 포인트 특수능력 해제</p>
+            <div class="tile-meter" aria-hidden="true">
+              <span class="meter-fill" style="width: 96%;"></span>
+            </div>
+            <div class="tile-tags">
+              <span>액션</span>
+              <span>핵앤슬래쉬</span>
+              <span>3단계 난이도</span>
+              <span>업그레이드 파츠</span>
+              <span>특수능력 해제</span>
+            </div>
+          </div>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

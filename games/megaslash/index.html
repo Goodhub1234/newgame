@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEGA SLASH · 록맨 스타일 핵앤슬래쉬</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-app">
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="btn-chip btn-home" href="../../index.html" aria-label="웹 오락실 홈으로 이동">← 홈</a>
+        <span class="brand-title">MEGA SLASH</span>
+      </div>
+      <div class="top-center" aria-live="polite">
+        <span class="hud-pill" id="hudWave">SECTOR 1 · WAVE 1/3</span>
+        <span class="hud-pill pill-diff" id="hudDiff">HUNTER</span>
+        <span class="hud-pill pill-tp">TP <strong id="hudTp">0</strong></span>
+      </div>
+      <div class="top-right">
+        <button type="button" class="btn-chip" id="btnSfx" aria-pressed="true" title="효과음 켜기/끄기">SFX ON</button>
+        <button type="button" class="btn-chip" id="btnPause" disabled aria-label="일시정지">일시정지</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="MEGA SLASH 게임 화면"></canvas>
+
+        <!-- TITLE OVERLAY -->
+        <section class="overlay is-visible" id="overlayTitle" aria-label="타이틀 및 난이도 선택">
+          <div class="modal-card modal-title">
+            <div class="title-hero">
+              <span class="hero-kicker">ROCKMAN-STYLE HACK &amp; SLASH</span>
+              <h1>MEGA SLASH</h1>
+              <p class="hero-desc">점프·대시·3단 세이버 콤보로 메카 군단을 베고, 파츠 업그레이드와 특수능력을 해제하세요.</p>
+            </div>
+
+            <div class="title-tp-row">
+              <span class="tp-badge">누적 테크 포인트: <strong id="titleTp">0</strong> TP</span>
+              <span class="unlock-badge">특수능력 해제: <strong id="titleUnlockCount">0 / 20</strong></span>
+            </div>
+
+            <div class="diff-section">
+              <div class="section-label">난이도 선택 (처음부터 3단계 모두 선택 가능)</div>
+              <div class="diff-grid" role="radiogroup" aria-label="난이도 선택">
+                <button type="button" class="diff-card" data-diff="rookie" role="radio" aria-checked="false">
+                  <div class="diff-head">
+                    <span class="diff-name diff-rookie">ROOKIE</span>
+                    <span class="diff-tag">쉬움</span>
+                  </div>
+                  <p class="diff-stats">HP 140 · 적 ×0.75 · 드롭 40%</p>
+                  <p class="diff-reward">TP 배율 ×1.0 <span class="clear-mark" id="clearRookie"></span></p>
+                </button>
+
+                <button type="button" class="diff-card is-selected" data-diff="hunter" role="radio" aria-checked="true">
+                  <div class="diff-head">
+                    <span class="diff-name diff-hunter">HUNTER</span>
+                    <span class="diff-tag">보통</span>
+                  </div>
+                  <p class="diff-stats">HP 100 · 적 ×1.00 · 드롭 28%</p>
+                  <p class="diff-reward">TP 배율 ×1.3 <span class="clear-mark" id="clearHunter"></span></p>
+                </button>
+
+                <button type="button" class="diff-card" data-diff="nightmare" role="radio" aria-checked="false">
+                  <div class="diff-head">
+                    <span class="diff-name diff-nightmare">NIGHTMARE</span>
+                    <span class="diff-tag">어려움</span>
+                  </div>
+                  <p class="diff-stats">HP 80 · 적 ×1.45 · 고속 탄막</p>
+                  <p class="diff-reward">TP 배율 ×1.8 <span class="clear-mark" id="clearNightmare"></span></p>
+                </button>
+              </div>
+            </div>
+
+            <div class="title-actions">
+              <button type="button" class="btn-primary" id="btnStart">▶ 출격 시작</button>
+              <button type="button" class="btn-secondary" id="btnOpenLab">⚡ TECH LAB (특수능력)</button>
+            </div>
+
+            <div class="key-legend">
+              <span><kbd>←</kbd><kbd>→</kbd> 이동</span>
+              <span><kbd>Space</kbd>/<kbd>↑</kbd> 점프·벽차기</span>
+              <span><kbd>↓</kbd>+<kbd>Space</kbd> 하향통과</span>
+              <span><kbd>Shift</kbd> 대시</span>
+              <span><kbd>Q</kbd> 총알(버스터)</span>
+              <span><kbd>W</kbd> 칼(세이버 3단)</span>
+              <span><kbd>E</kbd><kbd>R</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 특수기술 6슬롯</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TECH LAB OVERLAY -->
+        <section class="overlay" id="overlayLab" aria-label="테크 랩 특수능력 해제">
+          <div class="modal-card modal-lab">
+            <div class="modal-header">
+              <div>
+                <h2>⚡ TECH LAB · 특수능력 20종 &amp; 슬롯 배치</h2>
+                <p class="modal-sub">액티브는 <kbd>E</kbd><kbd>R</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd>에 장착하며, <strong>미장착 해금 스킬은 자동으로 패시브 효과로 전환</strong>됩니다.</p>
+              </div>
+              <div class="lab-tp-box">
+                <span>보유 TP</span>
+                <strong id="labTp">0</strong>
+              </div>
+            </div>
+
+            <div class="lab-loadout" id="labLoadout" aria-label="현재 장착된 특수기술 6슬롯"></div>
+
+            <div class="lab-filters" id="labFilters" role="tablist" aria-label="특수능력 분류">
+              <button type="button" class="filter-tab is-active" data-filter="all">전체 (20)</button>
+              <button type="button" class="filter-tab" data-filter="passive">패시브 (6)</button>
+              <button type="button" class="filter-tab" data-filter="active">액티브 (14)</button>
+              <button type="button" class="filter-tab" data-filter="standby">✦ 대기 패시브 활성</button>
+            </div>
+
+            <div class="lab-grid" id="labGrid"></div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn-danger-ghost" id="btnResetSave">포인트/해제 초기화</button>
+              <button type="button" class="btn-primary" id="btnCloseLab">닫기</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- UPGRADE PART PICK OVERLAY -->
+        <section class="overlay" id="overlayUpgrade" aria-label="업그레이드 파츠 선택">
+          <div class="modal-card modal-upgrade">
+            <div class="modal-header">
+              <div>
+                <span class="hero-kicker" id="upgradeSub">WAVE CLEAR!</span>
+                <h2>아머 업그레이드 파츠 선택</h2>
+                <p class="modal-sub">3종의 파츠 중 1개를 장착하거나 강화(최대 Lv.3)하세요.</p>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" id="btnUpgradeLab">⚡ TECH LAB (<span id="upgradeTp">0</span> TP)</button>
+            </div>
+
+            <div class="upgrade-grid" id="upgradeGrid"></div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section class="overlay" id="overlayPause" aria-label="일시정지 메뉴">
+          <div class="modal-card modal-compact">
+            <h2>일시정지</h2>
+            <p class="modal-sub">전투가 일시 정지되었습니다.</p>
+            <div class="stack-actions">
+              <button type="button" class="btn-primary" id="btnResume">계속하기</button>
+              <button type="button" class="btn-secondary" id="btnPauseLab">⚡ TECH LAB (특수능력)</button>
+              <button type="button" class="btn-ghost" id="btnRestart">처음부터 다시 시작</button>
+              <button type="button" class="btn-ghost" id="btnBackTitle">타이틀로 돌아가기</button>
+              <a class="btn-ghost btn-link" href="../../index.html">웹 오락실 홈으로</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESULT OVERLAY -->
+        <section class="overlay" id="overlayResult" aria-label="전투 결과">
+          <div class="modal-card modal-result">
+            <span class="hero-kicker" id="resultKicker">MISSION REPORT</span>
+            <h2 id="resultTitle">MISSION CLEAR!</h2>
+            <p class="modal-sub" id="resultDesc">모든 섹터의 메카 군단을 제압했습니다.</p>
+
+            <div class="result-stats" id="resultStats"></div>
+
+            <div class="title-actions">
+              <button type="button" class="btn-primary" id="btnRetry">다시 도전</button>
+              <button type="button" class="btn-secondary" id="btnResultLab">⚡ TECH LAB (<span id="resultTp">0</span> TP)</button>
+              <button type="button" class="btn-ghost" id="btnResultTitle">타이틀</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- BOTTOM HUD: EQUIPPED PARTS & SPECIAL ABILITIES -->
+    <section class="bottom-hud" aria-label="장착 파츠 및 특수능력 현황">
+      <div class="hud-panel">
+        <div class="panel-title">ARMOR PARTS</div>
+        <div class="parts-row" id="partsHud">
+          <div class="slot-box" data-slot="head"><span class="slot-tag">HEAD</span><span class="slot-val">미장착</span></div>
+          <div class="slot-box" data-slot="body"><span class="slot-tag">BODY</span><span class="slot-val">미장착</span></div>
+          <div class="slot-box" data-slot="arm"><span class="slot-tag">ARM</span><span class="slot-val">미장착</span></div>
+          <div class="slot-box" data-slot="foot"><span class="slot-tag">FOOT</span><span class="slot-val">미장착</span></div>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="panel-title">SPECIAL ABILITIES · Q:총알 · W:칼 · E/R/A/S/D/F:특수기술</div>
+        <div class="skills-row" id="skillsHud"></div>
+      </div>
+    </section>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <footer class="touch-controls" id="touchControls" aria-label="모바일 터치 조작 패드">
+      <div class="touch-left">
+        <button type="button" class="t-btn t-move" data-action="left" aria-label="왼쪽 이동">◀</button>
+        <button type="button" class="t-btn t-move" data-action="down" aria-label="아래">▼</button>
+        <button type="button" class="t-btn t-move" data-action="right" aria-label="오른쪽 이동">▶</button>
+      </div>
+      <div class="touch-right">
+        <div class="touch-skill-row">
+          <button type="button" class="t-btn t-skill" data-action="skillE" id="touchSkillE">E</button>
+          <button type="button" class="t-btn t-skill" data-action="skillR" id="touchSkillR">R</button>
+          <button type="button" class="t-btn t-skill" data-action="skillA" id="touchSkillA">A</button>
+          <button type="button" class="t-btn t-skill" data-action="skillS" id="touchSkillS">S</button>
+          <button type="button" class="t-btn t-skill" data-action="skillD" id="touchSkillD">D</button>
+          <button type="button" class="t-btn t-skill" data-action="skillF" id="touchSkillF">F</button>
+        </div>
+        <div class="touch-main-row">
+          <button type="button" class="t-btn t-act t-dash" data-action="dash">대시</button>
+          <button type="button" class="t-btn t-act t-buster" data-action="buster">Q 총알</button>
+          <button type="button" class="t-btn t-act t-saber" data-action="saber">W 칼</button>
+          <button type="button" class="t-btn t-act t-jump" data-action="jump">점프</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
