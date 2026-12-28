@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>웹 오락실 · TOP 5 랭킹</title>
+  <link rel="stylesheet" href="arcade.css" />
+  <link rel="stylesheet" href="ranking.css" />
+</head>
+<body>
+  <div class="steam-shell">
+    <header class="steam-header">
+      <div class="header-left">
+        <h1>TOP 5 RANKING</h1>
+        <p class="header-sub">게임별 최고 점수 명예의 전당</p>
+      </div>
+      <nav class="header-nav" aria-label="주 메뉴">
+        <a class="nav-btn" href="index.html">홈</a>
+        <a class="nav-btn is-active" href="ranking.html" aria-current="page">랭킹</a>
+        <a class="nav-btn" href="about.html">소개</a>
+      </nav>
+    </header>
+
+    <section class="ranking-toolbar" aria-label="랭킹 필터">
+      <div class="toolbar-group">
+        <label class="toolbar-label" for="game">게임 선택</label>
+        <select id="game" class="game-select">
+          <option value="rps">가위바위보</option>
+          <option value="tetris">테트리스</option>
+          <option value="blackjack">블랙잭</option>
+        </select>
+      </div>
+      <button type="button" id="refresh" class="refresh-btn">새로고침</button>
+    </section>
+
+    <main class="ranking-card" id="ranking-card" aria-label="랭킹 목록">
+      <div class="ranking-card-head">
+        <h2 class="ranking-card-title" id="ranking-title">가위바위보 TOP 5</h2>
+        <p class="ranking-card-hint">동점 시 먼저 등록된 기록 우선</p>
+      </div>
+
+      <p id="status" class="status-box" role="status" aria-live="polite"></p>
+      <ol id="list" class="ranking-list" hidden></ol>
+    </main>
+  </div>
+
+  <script type="module" src="ranking.js"></script>
+</body>
+</html>
