@@ -681,6 +681,8 @@
 
     bindKeyboard() {
       window.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         const action = this.mapKey(e.code);
         if (!action) return;
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) {
@@ -690,6 +692,8 @@
       }, { passive: false });
 
       window.addEventListener('keyup', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         const action = this.mapKey(e.code);
         if (!action) return;
         this.releaseAction(action);
@@ -788,6 +792,10 @@
       this.runTime = 0;
       this.score = 0;
       this.runTp = 0;
+      this.isSavingScore = false;
+      this.scoreHandled = false;
+      this.scoreRunId = 0;
+      this.saveScoreFn = null;
       this.combo = 0;
       this.maxCombo = 0;
       this.comboTimer = 0;
@@ -861,6 +869,10 @@
         resultDesc: document.getElementById('resultDesc'),
         resultStats: document.getElementById('resultStats'),
         resultTp: document.getElementById('resultTp'),
+        nicknameInput: document.getElementById('nicknameInput'),
+        btnSaveScore: document.getElementById('btnSaveScore'),
+        btnSkipSave: document.getElementById('btnSkipSave'),
+        scoreSaveStatus: document.getElementById('scoreSaveStatus'),
         btnRetry: document.getElementById('btnRetry'),
         btnResultLab: document.getElementById('btnResultLab'),
         btnResultTitle: document.getElementById('btnResultTitle'),
@@ -936,6 +948,93 @@
       this.el.btnBackTitle.addEventListener('click', () => this.goToTitle());
       this.el.btnRetry.addEventListener('click', () => this.startNewRun());
       this.el.btnResultTitle.addEventListener('click', () => this.goToTitle());
+      this.el.btnSaveScore.addEventListener('click', () => this.handleSaveScore());
+      this.el.btnSkipSave.addEventListener('click', () => this.handleSkipSave());
+      this.el.nicknameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          this.handleSaveScore();
+        }
+      });
+    }
+
+    getMegaslashScore() {
+      return Math.min(1000000, Math.max(0, Math.floor(this.score)));
+    }
+
+    getSaveErrorMessage(err) {
+      if (window.location.protocol === 'file:') {
+        return '로컬 HTTP 서버 환경에서 점수를 저장할 수 있습니다.';
+      }
+      return err?.message || '점수 저장에 실패했습니다. 다시 시도해 주세요.';
+    }
+
+    resetScoreSaveUI() {
+      this.isSavingScore = false;
+      this.scoreHandled = false;
+      this.el.nicknameInput.disabled = false;
+      this.el.btnSaveScore.disabled = false;
+      this.el.btnSaveScore.textContent = '점수 저장';
+      this.el.btnSkipSave.disabled = false;
+      this.el.scoreSaveStatus.textContent = '';
+      this.el.scoreSaveStatus.className = 'score-save-status';
+    }
+
+    async handleSaveScore() {
+      if (this.state !== 'RESULT' || this.isSavingScore || this.scoreHandled) return;
+
+      const nickname = this.el.nicknameInput.value.trim();
+      if (!nickname || nickname.length > 20) {
+        this.el.scoreSaveStatus.textContent = '별명을 1~20자로 입력하세요.';
+        this.el.scoreSaveStatus.className = 'score-save-status is-error';
+        this.el.nicknameInput.focus();
+        return;
+      }
+
+      const currentRunId = this.scoreRunId;
+      const finalScore = this.getMegaslashScore();
+      this.isSavingScore = true;
+      this.el.nicknameInput.disabled = true;
+      this.el.btnSaveScore.disabled = true;
+      this.el.btnSkipSave.disabled = true;
+      this.el.btnSaveScore.textContent = '저장 중...';
+      this.el.scoreSaveStatus.textContent = '점수를 저장하는 중입니다...';
+      this.el.scoreSaveStatus.className = 'score-save-status';
+
+      try {
+        if (!this.saveScoreFn) {
+          const mod = await import('../../lib/scores.js');
+          this.saveScoreFn = mod.saveScore;
+        }
+        await this.saveScoreFn(nickname, 'megaslash', finalScore);
+        if (currentRunId !== this.scoreRunId) return;
+        this.scoreHandled = true;
+        this.el.btnSaveScore.textContent = '저장 완료';
+        this.el.scoreSaveStatus.textContent = '점수가 저장되었습니다!';
+        this.el.scoreSaveStatus.className = 'score-save-status is-success';
+      } catch (err) {
+        if (currentRunId !== this.scoreRunId) return;
+        this.el.nicknameInput.disabled = false;
+        this.el.btnSaveScore.disabled = false;
+        this.el.btnSkipSave.disabled = false;
+        this.el.btnSaveScore.textContent = '점수 저장';
+        this.el.scoreSaveStatus.textContent = this.getSaveErrorMessage(err);
+        this.el.scoreSaveStatus.className = 'score-save-status is-error';
+      } finally {
+        if (currentRunId === this.scoreRunId) {
+          this.isSavingScore = false;
+        }
+      }
+    }
+
+    handleSkipSave() {
+      if (this.state !== 'RESULT' || this.isSavingScore || this.scoreHandled) return;
+      this.scoreHandled = true;
+      this.el.nicknameInput.disabled = true;
+      this.el.btnSaveScore.disabled = true;
+      this.el.btnSkipSave.disabled = true;
+      this.el.scoreSaveStatus.textContent = '점수를 저장하지 않았습니다.';
+      this.el.scoreSaveStatus.className = 'score-save-status';
     }
 
     setState(newState) {
@@ -951,6 +1050,8 @@
     }
 
     goToTitle() {
+      this.scoreRunId += 1;
+      this.resetScoreSaveUI();
       this.refreshTitleUi();
       this.setState('TITLE');
     }
@@ -1088,6 +1189,8 @@
     // 7. RUN INITIALIZATION & WAVE MANAGEMENT
     // =========================================================================
     startNewRun() {
+      this.scoreRunId += 1;
+      this.resetScoreSaveUI();
       this.diff = DIFFICULTY_CONFIG[this.selectedDiff];
       this.runTime = 0;
       this.score = 0;
@@ -3184,6 +3287,8 @@
       `;
       this.el.resultTp.textContent = String(this.store.data.tp);
 
+      this.scoreRunId += 1;
+      this.resetScoreSaveUI();
       this.refreshTitleUi();
       this.setState('RESULT');
     }

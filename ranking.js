@@ -11,6 +11,7 @@ const GAME_LABELS = {
   rps: "가위바위보",
   tetris: "테트리스",
   blackjack: "블랙잭",
+  megaslash: "메가 슬래시",
 };
 
 let request = 0;
@@ -111,6 +112,11 @@ async function load() {
       refresh.textContent = "새로고침";
     }
   }
+}
+
+const initialGame = new URLSearchParams(window.location.search).get("game");
+if (initialGame && Object.prototype.hasOwnProperty.call(GAME_LABELS, initialGame)) {
+  game.value = initialGame;
 }
 
 game.addEventListener("change", load);
