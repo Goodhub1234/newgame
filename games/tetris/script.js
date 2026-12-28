@@ -1,3 +1,5 @@
+import { saveScore } from "../../lib/scores.js";
+
 (() => {
   "use strict";
 
@@ -590,6 +592,10 @@
   const countdownText = document.getElementById("countdown-text");
   const gameoverTitle = document.getElementById("gameover-title");
   const gameoverSummary = document.getElementById("gameover-summary");
+  const nicknameInput = document.getElementById("nickname-input");
+  const saveScoreBtn = document.getElementById("save-score-btn");
+  const skipSaveBtn = document.getElementById("skip-save-btn");
+  const scoreSaveStatus = document.getElementById("score-save-status");
 
   const playerCanvas = document.getElementById("player-canvas");
   const aiCanvas = document.getElementById("ai-canvas");
@@ -628,6 +634,9 @@
   let lastFrameTime = 0;
   let rafId = null;
   let countdownTimerId = null;
+  let isSavingScore = false;
+  let scoreHandled = false;
+  let matchId = 0;
 
   const playerBoard = new PlayerBoard(false);
   const aiBoard = new PlayerBoard(true);
@@ -636,7 +645,9 @@
     if (!text) return;
     el.textContent = text;
     el.classList.add("is-visible");
-    window.setTimeout(() => {
+    window.setTimeoutimport { saveScore } from "../../lib/scores.js";
+
+(() => {
       el.classList.remove("is-visible");
     }, 850);
   }
@@ -825,6 +836,69 @@
     gameoverModal.hidden = state !== "GAME_OVER";
   }
 
+  function resetScoreSaveUI() {
+    isSavingScore = false;
+    scoreHandled = false;
+    nicknameInput.disabled = false;
+    saveScoreBtn.disabled = false;
+    saveScoreBtn.textContent = "점수 저장";
+    skipSaveBtn.disabled = false;
+    scoreSaveStatus.textContent = "";
+    scoreSaveStatus.className = "score-save-status";
+  }
+
+  async function handleSaveScore() {
+    if (state !== "GAME_OVER" || isSavingScore || scoreHandled) return;
+
+    const nickname = nicknameInput.value.trim();
+    if (!nickname || nickname.length > 20) {
+      scoreSaveStatus.textContent = "별명을 1~20자로 입력하세요.";
+      scoreSaveStatus.className = "score-save-status is-error";
+      nicknameInput.focus();
+      return;
+    }
+
+    const currentMatchId = matchId;
+    isSavingScore = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    saveScoreBtn.textContent = "저장 중...";
+    scoreSaveStatus.textContent = "점수를 저장하는 중입니다...";
+    scoreSaveStatus.className = "score-save-status";
+
+    try {
+      await saveScore(nickname, "tetris", playerBoard.score);
+      if (currentMatchId !== matchId) return;
+      scoreHandled = true;
+      saveScoreBtn.textContent = "저장 완료";
+      scoreSaveStatus.textContent = "점수가 저장되었습니다!";
+      scoreSaveStatus.className = "score-save-status is-success";
+    } catch (err) {
+      if (currentMatchId !== matchId) return;
+      nicknameInput.disabled = false;
+      saveScoreBtn.disabled = false;
+      skipSaveBtn.disabled = false;
+      saveScoreBtn.textContent = "점수 저장";
+      scoreSaveStatus.textContent = err?.message || "점수 저장에 실패했습니다. 다시 시도해 주세요.";
+      scoreSaveStatus.className = "score-save-status is-error";
+    } finally {
+      if (currentMatchId === matchId) {
+        isSavingScore = false;
+      }
+    }
+  }
+
+  function handleSkipSave() {
+    if (state !== "GAME_OVER" || isSavingScore || scoreHandled) return;
+    scoreHandled = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    scoreSaveStatus.textContent = "점수를 저장하지 않았습니다.";
+    scoreSaveStatus.className = "score-save-status";
+  }
+
   function endGame(playerWon) {
     state = "GAME_OVER";
     if (rafId) {
@@ -834,6 +908,7 @@
     gameoverTitle.textContent = playerWon ? "승리! (YOU WIN)" : "패배... (AI WIN)";
     gameoverTitle.style.color = playerWon ? "var(--color-win)" : "var(--color-loss)";
     gameoverSummary.textContent = `내 점수 ${playerBoard.score.toLocaleString()}점 (${playerBoard.lines}줄) · 최종 AI 난이도 ${getEffectiveDifficulty()}`;
+    resetScoreSaveUI();
     updateModalVisibility();
   }
 
@@ -901,6 +976,8 @@
     elapsedMs = 0;
     gravityTimer = 0;
     lastFrameTime = 0;
+    matchId += 1;
+    resetScoreSaveUI();
 
     state = "COUNTDOWN";
     updateModalVisibility();
@@ -908,7 +985,9 @@
 
     let count = 3;
     countdownText.textContent = String(count);
-    countdownTimerId = window.setInterval(() => {
+    countdownTimerId = window.setIntervalimport { saveScore } from "../../lib/scores.js";
+
+(() => {
       count -= 1;
       if (count > 0) {
         countdownText.textContent = String(count);
@@ -951,6 +1030,8 @@
       rafId = null;
     }
     state = "TITLE";
+    matchId += 1;
+    resetScoreSaveUI();
     updateModalVisibility();
   }
 
@@ -1097,6 +1178,14 @@
   backTitleBtn.addEventListener("click", returnToTitle);
   rematchBtn.addEventListener("click", startMatch);
   gameoverTitleBtn.addEventListener("click", returnToTitle);
+  saveScoreBtn.addEventListener("click", handleSaveScore);
+  skipSaveBtn.addEventListener("click", handleSkipSave);
+  nicknameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      handleSaveScore();
+    }
+  });
 
   updateModalVisibility();
 })();
