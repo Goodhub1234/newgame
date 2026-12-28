@@ -1,5 +1,3 @@
-import { saveScore } from "../../lib/scores.js";
-
 (() => {
   "use strict";
 
@@ -637,6 +635,7 @@ import { saveScore } from "../../lib/scores.js";
   let isSavingScore = false;
   let scoreHandled = false;
   let matchId = 0;
+  let saveScoreFn = null;
 
   const playerBoard = new PlayerBoard(false);
   const aiBoard = new PlayerBoard(true);
@@ -645,9 +644,7 @@ import { saveScore } from "../../lib/scores.js";
     if (!text) return;
     el.textContent = text;
     el.classList.add("is-visible");
-    window.setTimeoutimport { saveScore } from "../../lib/scores.js";
-
-(() => {
+    window.setTimeout(() => {
       el.classList.remove("is-visible");
     }, 850);
   }
@@ -868,7 +865,11 @@ import { saveScore } from "../../lib/scores.js";
     scoreSaveStatus.className = "score-save-status";
 
     try {
-      await saveScore(nickname, "tetris", playerBoard.score);
+      if (!saveScoreFn) {
+        const mod = await import("../../lib/scores.js");
+        saveScoreFn = mod.saveScore;
+      }
+      await saveScoreFn(nickname, "tetris", playerBoard.score);
       if (currentMatchId !== matchId) return;
       scoreHandled = true;
       saveScoreBtn.textContent = "저장 완료";
@@ -985,9 +986,7 @@ import { saveScore } from "../../lib/scores.js";
 
     let count = 3;
     countdownText.textContent = String(count);
-    countdownTimerId = window.setIntervalimport { saveScore } from "../../lib/scores.js";
-
-(() => {
+    countdownTimerId = window.setInterval(() => {
       count -= 1;
       if (count > 0) {
         countdownText.textContent = String(count);
