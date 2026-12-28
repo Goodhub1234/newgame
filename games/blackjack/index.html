@@ -117,6 +117,25 @@
             <button type="button" class="btn btn-primary" id="refill-btn">Refill +1,000</button>
             <button type="button" class="btn btn-danger" id="reset-game-btn">Reset Game</button>
           </div>
+
+          <!-- 점수 저장 영역 (SETTLEMENT / GAME_OVER) -->
+          <div class="score-save-box" id="score-save-box" hidden>
+            <p class="score-save-summary" id="score-save-summary"></p>
+            <label class="score-save-label" for="nickname-input">별명 (1~20자)</label>
+            <input
+              type="text"
+              id="nickname-input"
+              class="nickname-input"
+              maxlength="20"
+              placeholder="별명을 입력하세요"
+              autocomplete="nickname"
+            />
+            <div class="score-save-actions">
+              <button type="button" class="btn btn-primary" id="save-score-btn">점수 저장</button>
+              <button type="button" class="btn btn-secondary" id="skip-save-btn">저장하지 않기</button>
+            </div>
+            <p class="score-save-status" id="score-save-status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 

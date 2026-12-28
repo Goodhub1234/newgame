@@ -87,6 +87,96 @@
   const nextBtn = document.getElementById("next-btn");
   const restartBtn = document.getElementById("restart-btn");
   const choiceButtons = Array.from(document.querySelectorAll(".btn-choice"));
+  const scoreSaveBox = document.getElementById("score-save-box");
+  const scoreSaveSummary = document.getElementById("score-save-summary");
+  const nicknameInput = document.getElementById("nickname-input");
+  const saveScoreBtn = document.getElementById("save-score-btn");
+  const skipSaveBtn = document.getElementById("skip-save-btn");
+  const scoreSaveStatus = document.getElementById("score-save-status");
+
+  let isSavingScore = false;
+  let scoreHandled = false;
+  let sessionId = 0;
+  let saveScoreFn = null;
+
+  function getRpsScore() {
+    return game.wins * 100 + game.draws * 50;
+  }
+
+  function getSaveErrorMessage(err) {
+    if (window.location.protocol === "file:") {
+      return "로컬 HTTP 서버 환경에서 점수를 저장할 수 있습니다.";
+    }
+    return err?.message || "점수 저장에 실패했습니다. 다시 시도해 주세요.";
+  }
+
+  function resetScoreSaveUI() {
+    isSavingScore = false;
+    scoreHandled = false;
+    nicknameInput.disabled = false;
+    saveScoreBtn.disabled = false;
+    saveScoreBtn.textContent = "점수 저장";
+    skipSaveBtn.disabled = false;
+    scoreSaveStatus.textContent = "";
+    scoreSaveStatus.className = "score-save-status";
+  }
+
+  async function handleSaveScore() {
+    if (game.state !== "finished" || isSavingScore || scoreHandled) return;
+
+    const nickname = nicknameInput.value.trim();
+    if (!nickname || nickname.length > 20) {
+      scoreSaveStatus.textContent = "별명을 1~20자로 입력하세요.";
+      scoreSaveStatus.className = "score-save-status is-error";
+      nicknameInput.focus();
+      return;
+    }
+
+    const currentSessionId = sessionId;
+    const finalScore = getRpsScore();
+    isSavingScore = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    saveScoreBtn.textContent = "저장 중...";
+    scoreSaveStatus.textContent = "점수를 저장하는 중입니다...";
+    scoreSaveStatus.className = "score-save-status";
+
+    try {
+      if (!saveScoreFn) {
+        const mod = await import("../../lib/scores.js");
+        saveScoreFn = mod.saveScore;
+      }
+      await saveScoreFn(nickname, "rps", finalScore);
+      if (currentSessionId !== sessionId) return;
+      scoreHandled = true;
+      saveScoreBtn.textContent = "저장 완료";
+      scoreSaveStatus.textContent = "점수가 저장되었습니다!";
+      scoreSaveStatus.className = "score-save-status is-success";
+    } catch (err) {
+      if (currentSessionId !== sessionId) return;
+      nicknameInput.disabled = false;
+      saveScoreBtn.disabled = false;
+      skipSaveBtn.disabled = false;
+      saveScoreBtn.textContent = "점수 저장";
+      scoreSaveStatus.textContent = getSaveErrorMessage(err);
+      scoreSaveStatus.className = "score-save-status is-error";
+    } finally {
+      if (currentSessionId === sessionId) {
+        isSavingScore = false;
+      }
+    }
+  }
+
+  function handleSkipSave() {
+    if (game.state !== "finished" || isSavingScore || scoreHandled) return;
+    scoreHandled = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    scoreSaveStatus.textContent = "점수를 저장하지 않았습니다.";
+    scoreSaveStatus.className = "score-save-status";
+  }
 
   function isValidChoice(value) {
     return CHOICES.includes(value);
@@ -172,6 +262,12 @@
     nextBtn.disabled = game.state !== "review";
     restartBtn.disabled = game.state !== "finished";
 
+    const isFinished = game.state === "finished";
+    scoreSaveBox.hidden = !isFinished;
+    if (isFinished) {
+      scoreSaveSummary.textContent = `저장 점수: ${getRpsScore()}점 (${game.wins}승 ${game.draws}무)`;
+    }
+
     resultDisplay.classList.remove("is-win", "is-loss", "is-draw");
 
     if (game.state === "choosing") {
@@ -192,7 +288,9 @@
 
   function startGame() {
     if (game.state !== "ready") return;
+    sessionId += 1;
     resetGameData();
+    resetScoreSaveUI();
     game.state = "choosing";
     render();
   }
@@ -221,6 +319,9 @@
     else game.draws += 1;
 
     game.state = game.round < TOTAL_ROUNDS ? "review" : "finished";
+    if (game.state === "finished") {
+      resetScoreSaveUI();
+    }
     render();
   }
 
@@ -234,7 +335,9 @@
 
   function restartGame() {
     if (game.state !== "finished") return;
+    sessionId += 1;
     resetGameData();
+    resetScoreSaveUI();
     game.state = "choosing";
     render();
   }
@@ -242,6 +345,14 @@
   startBtn.addEventListener("click", startGame);
   nextBtn.addEventListener("click", nextRound);
   restartBtn.addEventListener("click", restartGame);
+  saveScoreBtn.addEventListener("click", handleSaveScore);
+  skipSaveBtn.addEventListener("click", handleSkipSave);
+  nicknameInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      handleSaveScore();
+    }
+  });
 
   choiceButtons.forEach((btn) => {
     const graphicEl = btn.querySelector(".choice-graphic");
@@ -274,7 +385,7 @@
 
     if (event.key === "Enter" || event.key === " ") {
       const activeTag = document.activeElement?.tagName;
-      if (activeTag === "BUTTON" || activeTag === "A") {
+      if (activeTag === "BUTTON" || activeTag === "A" || activeTag === "INPUT" || activeTag === "TEXTAREA") {
         return;
       }
       event.preventDefault();

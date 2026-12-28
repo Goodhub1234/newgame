@@ -833,6 +833,17 @@
     gameoverModal.hidden = state !== "GAME_OVER";
   }
 
+  function getTetrisScore() {
+    return Math.min(1000000, Math.max(0, Math.floor(playerBoard.score)));
+  }
+
+  function getSaveErrorMessage(err) {
+    if (window.location.protocol === "file:") {
+      return "로컬 HTTP 서버 환경에서 점수를 저장할 수 있습니다.";
+    }
+    return err?.message || "점수 저장에 실패했습니다. 다시 시도해 주세요.";
+  }
+
   function resetScoreSaveUI() {
     isSavingScore = false;
     scoreHandled = false;
@@ -856,6 +867,7 @@
     }
 
     const currentMatchId = matchId;
+    const finalScore = getTetrisScore();
     isSavingScore = true;
     nicknameInput.disabled = true;
     saveScoreBtn.disabled = true;
@@ -869,7 +881,7 @@
         const mod = await import("../../lib/scores.js");
         saveScoreFn = mod.saveScore;
       }
-      await saveScoreFn(nickname, "tetris", playerBoard.score);
+      await saveScoreFn(nickname, "tetris", finalScore);
       if (currentMatchId !== matchId) return;
       scoreHandled = true;
       saveScoreBtn.textContent = "저장 완료";
@@ -881,7 +893,7 @@
       saveScoreBtn.disabled = false;
       skipSaveBtn.disabled = false;
       saveScoreBtn.textContent = "점수 저장";
-      scoreSaveStatus.textContent = err?.message || "점수 저장에 실패했습니다. 다시 시도해 주세요.";
+      scoreSaveStatus.textContent = getSaveErrorMessage(err);
       scoreSaveStatus.className = "score-save-status is-error";
     } finally {
       if (currentMatchId === matchId) {

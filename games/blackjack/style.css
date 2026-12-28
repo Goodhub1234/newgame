@@ -353,9 +353,72 @@ button {
 }
 
 .btn:focus-visible,
-.home-link:focus-visible {
+.home-link:focus-visible,
+.nickname-input:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
+}
+
+.score-save-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.score-save-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.score-save-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.nickname-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.nickname-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.score-save-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.score-save-status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.score-save-status.is-success {
+  color: var(--color-win);
+}
+
+.score-save-status.is-error {
+  color: var(--color-loss);
 }
 
 /* 통계 & 히스토리 */

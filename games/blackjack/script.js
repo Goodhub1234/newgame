@@ -85,6 +85,103 @@
   const newRoundBtn = document.getElementById("new-round-btn");
   const refillBtn = document.getElementById("refill-btn");
   const resetGameBtn = document.getElementById("reset-game-btn");
+  const scoreSaveBox = document.getElementById("score-save-box");
+  const scoreSaveSummary = document.getElementById("score-save-summary");
+  const nicknameInput = document.getElementById("nickname-input");
+  const saveScoreBtn = document.getElementById("save-score-btn");
+  const skipSaveBtn = document.getElementById("skip-save-btn");
+  const scoreSaveStatus = document.getElementById("score-save-status");
+
+  let isSavingScore = false;
+  let scoreHandled = false;
+  let sessionId = 0;
+  let saveScoreFn = null;
+
+  function canSaveScorePhase() {
+    return (
+      (gameState.phase === "SETTLEMENT" || gameState.phase === "GAME_OVER") &&
+      stats.roundsPlayed >= 1
+    );
+  }
+
+  function getBlackjackScore() {
+    return Math.min(1000000, Math.max(0, Math.floor(stats.peakBankroll)));
+  }
+
+  function getSaveErrorMessage(err) {
+    if (window.location.protocol === "file:") {
+      return "로컬 HTTP 서버 환경에서 점수를 저장할 수 있습니다.";
+    }
+    return err?.message || "점수 저장에 실패했습니다. 다시 시도해 주세요.";
+  }
+
+  function resetScoreSaveUI() {
+    isSavingScore = false;
+    scoreHandled = false;
+    nicknameInput.disabled = false;
+    saveScoreBtn.disabled = false;
+    saveScoreBtn.textContent = "점수 저장";
+    skipSaveBtn.disabled = false;
+    scoreSaveStatus.textContent = "";
+    scoreSaveStatus.className = "score-save-status";
+  }
+
+  async function handleSaveScore() {
+    if (!canSaveScorePhase() || isSavingScore || scoreHandled) return;
+
+    const nickname = nicknameInput.value.trim();
+    if (!nickname || nickname.length > 20) {
+      scoreSaveStatus.textContent = "별명을 1~20자로 입력하세요.";
+      scoreSaveStatus.className = "score-save-status is-error";
+      nicknameInput.focus();
+      return;
+    }
+
+    const currentSessionId = sessionId;
+    const finalScore = getBlackjackScore();
+    isSavingScore = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    saveScoreBtn.textContent = "저장 중...";
+    scoreSaveStatus.textContent = "점수를 저장하는 중입니다...";
+    scoreSaveStatus.className = "score-save-status";
+
+    try {
+      if (!saveScoreFn) {
+        const mod = await import("../../lib/scores.js");
+        saveScoreFn = mod.saveScore;
+      }
+      await saveScoreFn(nickname, "blackjack", finalScore);
+      if (currentSessionId !== sessionId) return;
+      scoreHandled = true;
+      saveScoreBtn.textContent = "저장 완료";
+      scoreSaveStatus.textContent = "점수가 저장되었습니다!";
+      scoreSaveStatus.className = "score-save-status is-success";
+    } catch (err) {
+      if (currentSessionId !== sessionId) return;
+      nicknameInput.disabled = false;
+      saveScoreBtn.disabled = false;
+      skipSaveBtn.disabled = false;
+      saveScoreBtn.textContent = "점수 저장";
+      scoreSaveStatus.textContent = getSaveErrorMessage(err);
+      scoreSaveStatus.className = "score-save-status is-error";
+    } finally {
+      if (currentSessionId === sessionId) {
+        isSavingScore = false;
+      }
+    }
+  }
+
+  function handleSkipSave() {
+    if (!canSaveScorePhase() || isSavingScore || scoreHandled) return;
+    scoreHandled = true;
+    nicknameInput.disabled = true;
+    saveScoreBtn.disabled = true;
+    skipSaveBtn.disabled = true;
+    scoreSaveStatus.textContent = "점수를 저장하지 않았습니다.";
+    scoreSaveStatus.className = "score-save-status";
+  }
 
   function getCardBaseValue(rank) {
     if (rank === "A") return 11;
@@ -345,6 +442,14 @@
     refillBtn.disabled = phase !== "GAME_OVER";
     resetGameBtn.disabled = phase !== "GAME_OVER";
 
+    const showScoreSave = canSaveScorePhase();
+    scoreSaveBox.hidden = !showScoreSave;
+    if (showScoreSave) {
+      const saveTarget = getBlackjackScore();
+      const capNotice = stats.peakBankroll > 1000000 ? " (최대 1,000,000점 상한 적용)" : "";
+      scoreSaveSummary.textContent = `저장 점수(최고 잔고): ${saveTarget.toLocaleString()}점${capNotice}`;
+    }
+
     renderHistory();
   }
 
@@ -480,6 +585,8 @@
     }
 
     saveStats();
+    sessionId += 1;
+    resetScoreSaveUI();
     render();
   }
 
@@ -603,6 +710,8 @@
 
   function startNewRound() {
     if (gameState.phase !== "SETTLEMENT") return;
+    sessionId += 1;
+    resetScoreSaveUI();
     gameState.playerHand = [];
     gameState.dealerHand = [];
     gameState.currentBet = 0;
@@ -618,6 +727,8 @@
 
   function handleRefill() {
     if (gameState.phase !== "GAME_OVER") return;
+    sessionId += 1;
+    resetScoreSaveUI();
     gameState.bankroll += gameState.config.initialBankroll;
     gameState.playerHand = [];
     gameState.dealerHand = [];
@@ -636,6 +747,8 @@
       clearTimeout(dealerTimerId);
       dealerTimerId = null;
     }
+    sessionId += 1;
+    resetScoreSaveUI();
     gameState.phase = "BETTING";
     gameState.deck = shuffleDeck(createDeck());
     gameState.playerHand = [];
@@ -687,6 +800,14 @@
   newRoundBtn.addEventListener("click", startNewRound);
   refillBtn.addEventListener("click", handleRefill);
   resetGameBtn.addEventListener("click", handleResetGame);
+  saveScoreBtn.addEventListener("click", handleSaveScore);
+  skipSaveBtn.addEventListener("click", handleSkipSave);
+  nicknameInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      handleSaveScore();
+    }
+  });
 
   // 초기화
   loadStats();
