@@ -243,6 +243,10 @@ button {
   background: linear-gradient(135deg, #1e3a2f 0%, #14532d 100%);
 }
 
+.thumb-gostop {
+  background: linear-gradient(135deg, #7f1d1d 0%, #14532d 100%);
+}
+
 .thumb-tetris {
   background: linear-gradient(135deg, #172554 0%, #0369a1 100%);
 }

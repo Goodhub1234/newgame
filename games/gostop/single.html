@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹 오락실 · 맞고 1인용 (VS AI)</title>
+  <link rel="stylesheet" href="multi.css">
+  <script type="module" src="single.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <nav class="nav-links" aria-label="이동 메뉴">
+        <a href="../../index.html">← 오락실 홈</a> ·
+        <a href="index.html">모드 선택</a> ·
+        <a href="multi.html">2인 대전</a>
+      </nav>
+      <h1>🎴 맞고 1인용 (VS AI)</h1>
+      <p class="subtitle">넷마블 맞고 룰 기반 · AI와 즉시 대결</p>
+    </header>
+
+    <div class="status-bar">
+      <span id="status" role="status">게임 진행 중</span>
+      <button id="restart" type="button">새 판 시작</button>
+    </div>
+
+    <section class="table" aria-label="맞고 게임판">
+      <!-- AI 영역 -->
+      <div class="player-zone opp-zone">
+        <div class="zone-head">
+          <strong>AI 상대</strong>
+          <span id="opp-score" class="score-pill">0점</span>
+          <span id="opp-meta" class="meta-text">손패 0장</span>
+        </div>
+        <div id="opp-hand" class="card-row opp-hand" aria-label="AI 손패"></div>
+        <div id="opp-captured" class="captured-grid" aria-label="AI 획득 패"></div>
+      </div>
+
+      <!-- 바닥 영역 -->
+      <div class="field-zone">
+        <div class="field-head">
+          <span id="deck-info" class="deck-badge">덱 0장</span>
+          <span id="event-banner" class="event-banner" role="status">내 차례입니다. 패를 선택하세요.</span>
+          <span id="last-flip" class="last-flip"></span>
+        </div>
+        <div id="field" class="field-cards" aria-label="바닥 패"></div>
+      </div>
+
+      <!-- 내 영역 -->
+      <div class="player-zone my-zone">
+        <div class="zone-head">
+          <strong>나 (1P)</strong>
+          <span id="my-score" class="score-pill is-mine">0점</span>
+          <span id="my-meta" class="meta-text">손패 0장</span>
+          <button id="toggle-gukjin" type="button" class="mini-btn" hidden>국진→쌍피 전환</button>
+        </div>
+        <div id="my-captured" class="captured-grid" aria-label="내 획득 패"></div>
+        <div class="hand-label">내 손패 <span id="turn-badge" class="turn-badge is-my-turn">내 차례!</span></div>
+        <div id="my-hand" class="card-row my-hand" aria-label="내 손패"></div>
+      </div>
+
+      <!-- 고/스톱 오버레이 -->
+      <div id="gostop-modal" class="overlay-card" hidden>
+        <h2 id="gostop-title">7점 달성!</h2>
+        <p id="gostop-desc">고를 외치면 계속 진행하며 추가 점수/배수를 노릴 수 있습니다.</p>
+        <div class="overlay-actions">
+          <button id="btn-go" type="button" class="btn-go">고 (GO)</button>
+          <button id="btn-stop" type="button" class="btn-stop">스톱 (STOP)</button>
+        </div>
+      </div>
+
+      <!-- 결과 배너 -->
+      <div id="result-box" class="result-box" hidden>
+        <p id="result-text"></p>
+      </div>
+    </section>
+  </div>
+</body>
+
+</html>

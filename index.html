@@ -11,13 +11,12 @@
     <header class="steam-header">
       <div class="header-left">
         <h1>WEB ARCADE</h1>
-        <p class="header-sub">미니게임 4종 · 실시간 TOP 5 랭킹</p>
+        <p class="header-sub">미니게임 5종 · 실시간 TOP 5 랭킹</p>
       </div>
       <nav class="header-nav" aria-label="주 메뉴">
         <a class="nav-btn is-active" href="index.html" aria-current="page">전체 게임</a>
         <a class="nav-btn" href="lobby.html">채팅방 입장</a>
         <a class="nav-btn" href="games/rps/multi.html">2인 대전 입장</a>
-        <a class="nav-btn" href="games/gostop/multi.html">맞고 대전 입장</a>
         <a class="nav-btn" href="ranking.html">랭킹</a>
         <a class="nav-btn" href="about.html">소개</a>
       </nav>
@@ -149,6 +148,34 @@
             </div>
             <p class="mini-status is-loading" data-rank-status="megaslash" aria-live="polite">불러오는 중...</p>
             <ol class="mini-rank-list" data-rank-list="megaslash" hidden></ol>
+          </div>
+        </article>
+
+        <!-- 맞고 -->
+        <article class="game-card" data-game="gostop">
+          <a class="game-link" href="games/gostop/index.html" aria-label="맞고 게임 모드 선택하기">
+            <div class="game-thumb thumb-gostop" aria-hidden="true">
+              <span class="thumb-emoji">🎴</span>
+            </div>
+            <div class="game-info">
+              <div class="game-head-row">
+                <h2 class="tile-title">맞고 (고스톱)</h2>
+                <span class="play-pill">플레이 →</span>
+              </div>
+              <p class="tile-date">넷마블 맞고 룰 · 1인용 AI / 2인 실시간 대전</p>
+              <div class="tile-tags">
+                <span>카드</span>
+                <span>1인용 VS AI</span>
+                <span>2인 대전·채팅</span>
+              </div>
+            </div>
+          </a>
+          <div class="mini-ranking" aria-label="맞고 모드 바로가기">
+            <div class="mini-ranking-head">
+              <span class="mini-ranking-title">플레이 모드 선택</span>
+              <a class="mini-ranking-more" href="games/gostop/index.html">전체 보기</a>
+            </div>
+            <p class="mini-status">카드를 눌러 1인용(VS AI) 또는 2인 대전(채팅 포함)으로 입장하세요.</p>
           </div>
         </article>
       </section>
