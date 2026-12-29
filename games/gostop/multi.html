@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹 오락실 · 맞고 2인 대전</title>
+  <link rel="stylesheet" href="multi.css">
+  <script type="module" src="multi.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <nav class="nav-links" aria-label="이동 메뉴">
+        <a href="../../index.html">← 오락실 홈</a> ·
+        <a href="../../lobby.html">채팅방</a> ·
+        <a href="../rps/multi.html">가위바위보 대전</a>
+      </nav>
+      <h1>맞고 2인 대전</h1>
+      <p class="subtitle">넷마블 맞고 룰 기반 · 실시간 채팅 지원</p>
+    </header>
+
+    <section class="join-panel" aria-label="방 입장 및 생성">
+      <div class="join-row">
+        <label>별명 <input id="name" maxlength="20" placeholder="타짜A"></label>
+        <label>방 이름 <input id="room-title" maxlength="30" placeholder="맞고 한 판!"></label>
+        <button id="create" type="button">새 방 만들기 (1P)</button>
+      </div>
+      <div class="join-row">
+        <label>방 코드 <input id="room" maxlength="8" placeholder="8자리 코드"></label>
+        <button id="join" type="button">코드로 입장 (2P)</button>
+        <button id="leave" type="button" disabled>퇴장</button>
+        <button id="rematch" type="button" hidden>새 판 시작</button>
+      </div>
+    </section>
+
+    <section class="room-directory" aria-label="맞고 대기방">
+      <div class="dir-head">
+        <h2>맞고 방 목록</h2>
+        <button id="room-refresh" type="button">새로고침</button>
+      </div>
+      <p id="room-list-status" role="status"></p>
+      <ul id="room-list"></ul>
+    </section>
+
+    <div class="status-bar">
+      <span id="code">방 코드: -</span>
+      <span id="status" role="status">방을 만들거나 입장하세요.</span>
+    </div>
+
+    <div class="main-layout">
+      <section class="table" aria-label="맞고 게임판">
+        <!-- 상대 영역 -->
+        <div class="player-zone opp-zone">
+          <div class="zone-head">
+            <strong id="opp-name">상대 대기 중</strong>
+            <span id="opp-score" class="score-pill">0점</span>
+            <span id="opp-meta" class="meta-text">손패 0 · 덱 0</span>
+          </div>
+          <div id="opp-hand" class="card-row opp-hand" aria-label="상대 손패"></div>
+          <div id="opp-captured" class="captured-grid" aria-label="상대 획득 패"></div>
+        </div>
+
+        <!-- 바닥 영역 -->
+        <div class="field-zone">
+          <div class="field-head">
+            <span id="deck-info" class="deck-badge">덱 0장</span>
+            <span id="event-banner" class="event-banner" role="status">두 참가자가 입장하면 자동으로 패를 돌립니다.</span>
+            <span id="last-flip" class="last-flip"></span>
+          </div>
+          <div id="field" class="field-cards" aria-label="바닥 패"></div>
+        </div>
+
+        <!-- 내 영역 -->
+        <div class="player-zone my-zone">
+          <div class="zone-head">
+            <strong id="my-name">나</strong>
+            <span id="my-score" class="score-pill is-mine">0점</span>
+            <span id="my-meta" class="meta-text">손패 0</span>
+            <button id="toggle-gukjin" type="button" class="mini-btn" hidden>국진→쌍피 전환</button>
+          </div>
+          <div id="my-captured" class="captured-grid" aria-label="내 획득 패"></div>
+          <div class="hand-label">내 손패 <span id="turn-badge" class="turn-badge">대기 중</span></div>
+          <div id="my-hand" class="card-row my-hand" aria-label="내 손패"></div>
+        </div>
+
+        <!-- 고/스톱 오버레이 -->
+        <div id="gostop-modal" class="overlay-card" hidden>
+          <h2 id="gostop-title">7점 달성!</h2>
+          <p id="gostop-desc">고를 외치면 계속 진행하며 추가 점수/배수를 노릴 수 있습니다.</p>
+          <div class="overlay-actions">
+            <button id="btn-go" type="button" class="btn-go">고 (GO)</button>
+            <button id="btn-stop" type="button" class="btn-stop">스톱 (STOP)</button>
+          </div>
+        </div>
+
+        <!-- 결과 배너 -->
+        <div id="result-box" class="result-box" hidden>
+          <p id="result-text"></p>
+        </div>
+      </section>
+
+      <!-- 실시간 채팅 -->
+      <aside class="chat-panel" aria-label="실시간 채팅">
+        <h2>실시간 채팅</h2>
+        <p id="member-count" class="member-count">접속자 0/2명</p>
+        <ul id="members" class="members-list"></ul>
+        <ul id="messages" class="messages" role="log" aria-label="대화 목록"></ul>
+        <form id="chat-form" class="chat-form">
+          <input id="message" maxlength="200" placeholder="메시지 입력 (최대 200자)" disabled required>
+          <button id="send" type="submit" disabled>전송</button>
+        </form>
+        <p class="chat-note">공개 실습방입니다. 개인정보를 입력하지 마세요. (3초 간격 제한)</p>
+      </aside>
+    </div>
+  </div>
+</body>
+
+</html>
