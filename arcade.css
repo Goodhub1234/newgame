@@ -75,19 +75,83 @@ button {
   gap: 8px;
 }
 
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.member-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-status {
+  color: var(--steam-sub);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0 6px;
+}
+
 .nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0 16px;
+  border: 0;
   border-radius: 3px;
   background-color: var(--steam-input);
   color: var(--steam-sub);
   text-decoration: none;
+  font-family: inherit;
   font-size: 0.88rem;
   font-weight: 700;
+  cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-btn[hidden] {
+  display: none;
+}
+
+.nav-btn-ghost {
+  background-color: rgba(42, 71, 94, 0.55);
+  border: 1px solid rgba(199, 213, 224, 0.18);
+}
+
+.nav-btn-accent {
+  background-color: #1f7ab8;
+  color: #ffffff;
+}
+
+.nav-btn-accent:hover {
+  background-color: var(--steam-cyan);
+  color: #0e1a26;
+}
+
+.member-gate-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background-color: rgba(71, 191, 255, 0.08);
+  border: 1px solid rgba(71, 191, 255, 0.25);
+  color: var(--steam-sub);
+  font-size: 0.85rem;
+}
+
+.member-gate-notice[hidden] {
+  display: none;
+}
+
+.member-gate-notice a {
+  color: var(--steam-cyan);
+  font-weight: 700;
+  margin-left: 6px;
 }
 
 .nav-btn:hover,

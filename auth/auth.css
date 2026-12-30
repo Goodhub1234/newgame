@@ -35,6 +35,12 @@ button {
     border-radius: 8px;
 }
 
+input[readonly] {
+    background: #eef2f7;
+    color: #475467;
+    cursor: not-allowed;
+}
+
 input:focus-visible,
 button:focus-visible,
 a:focus-visible {

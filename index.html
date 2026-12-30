@@ -1,26 +1,41 @@
 <!doctype html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>웹 오락실 · 게임 목록 및 실시간 랭킹</title>
   <link rel="stylesheet" href="arcade.css" />
 </head>
+
 <body>
   <div class="steam-shell">
     <header class="steam-header">
-      <div class="header-left">
-        <h1>WEB ARCADE</h1>
-        <p class="header-sub">미니게임 5종 · 실시간 TOP 5 랭킹</p>
+      <div class="header-top">
+        <div class="header-left">
+          <h1>WEB ARCADE</h1>
+          <p class="header-sub">미니게임 5종 · 실시간 TOP 5 랭킹</p>
+        </div>
+        <nav class="member-nav" aria-label="회원 메뉴">
+          <span class="member-status" id="member-status" role="status" aria-live="polite">확인 중...</span>
+          <a class="nav-btn nav-btn-ghost" id="login-link" href="auth/login.html">로그인</a>
+          <a class="nav-btn nav-btn-accent" id="signup-link" href="auth/signup.html">회원가입</a>
+          <a class="nav-btn nav-btn-ghost" id="profile-link" href="auth/profile.html" data-requires-auth hidden>마이페이지</a>
+          <button class="nav-btn nav-btn-ghost" id="logout-button" type="button" hidden>로그아웃</button>
+        </nav>
       </div>
       <nav class="header-nav" aria-label="주 메뉴">
         <a class="nav-btn is-active" href="index.html" aria-current="page">전체 게임</a>
         <a class="nav-btn" href="lobby.html">채팅방 입장</a>
-        <a class="nav-btn" href="games/rps/multi.html">2인 대전 입장</a>
+        <a class="nav-btn" href="games/rps/multi.html">가위바위보 멀티 대전</a>
+        <a class="nav-btn" href="games/tetris/duel.html">블록 멀티 대전</a>
         <a class="nav-btn" href="ranking.html">랭킹</a>
         <a class="nav-btn" href="about.html">소개</a>
-        <a class="nav-btn" href="auth/signup.html">회원가입</a>
       </nav>
+      <p class="member-gate-notice" id="member-gate-notice" hidden>
+        로그인하면 마이페이지 등 회원 전용 메뉴를 이용할 수 있습니다.
+        <a href="auth/login.html">로그인으로 이동</a>
+      </p>
     </header>
 
     <section class="filter-bar" aria-label="실시간 랭킹 상태">
@@ -185,7 +200,8 @@
       </section>
     </main>
   </div>
-
+  <script type="module" src="lib/member-nav.js"></script>
   <script type="module" src="arcade-ranking.js"></script>
 </body>
+
 </html>
